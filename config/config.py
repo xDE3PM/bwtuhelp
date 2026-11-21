@@ -1,5 +1,5 @@
 # config.example.py
-# BWT-Uploader Configuration File v1.1.4
+# BWT-Uploader Configuration File v1.1.5
 #
 # HOW TO INSTALL:
 #   bwt --config /path/to/config.example.py
@@ -10,6 +10,8 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # MAIN CONFIGURATION
 # ─────────────────────────────────────────────────────────────────────────────
+
+config_version = "1.1.5"
 
 config = {
 
@@ -125,6 +127,19 @@ config = {
         "username": "",             # YOUR_USERNAME  (Required)
         "password": "",             # YOUR_PASSWORD  (optional if using a saved cookie)
     },
+
+    # ── Dupe check ────────────────────────────────────────────────────────────
+    # Search BWTorrents for existing uploads before submitting.
+    # True  → run dupe check (default)
+    # False → skip dupe check entirely
+    "dupe_check": True,
+
+    # ── Music uploads ─────────────────────────────────────────────────────────
+    # Maximum number of audio tracks to include in the description.
+    # Albums with more tracks than this will show only the first N tracks
+    # plus a notice indicating how many were omitted.
+    # Default: 30
+    "music_tracks_max": 30,
 
     # ── BBCode styling ────────────────────────────────────────────────────────
     "bbcode": {
@@ -245,4 +260,36 @@ DETAILED_BBCODE_TEMPLATE = """
 [/quote]
 
 [center]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/center]
+"""
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# MUSIC DESCRIPTION TEMPLATE
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# BBCode template used for music / audio album torrent descriptions.
+# Leave as an empty string ("") or remove the variable to use the built-in
+# default layout.
+#
+# Available placeholders:
+#   {album_name}        — folder / album name (used as the release title)
+#   {album_poster}      — [center][img]...[/img][/center] block, or "" if no poster
+#   {tracks_bbcode}     — all per-track detail blocks joined together
+#   {total_tracks}      — total number of audio files found in the folder
+#   {shown_tracks}      — number of tracks actually included (≤ music_tracks_max)
+#   {truncation_notice} — a "(showing N of M)" warning when tracks are capped,
+#                         or an empty string when all tracks are shown
+
+MUSIC_BBCODE_TEMPLATE = """
+{album_poster}
+[center][b][color=red][size=4]{album_name}[/size][/color][/b][/center]
+
+[center][color=gray]Total Tracks: {total_tracks}[/color][/center]
+
+[color=YellowGreen][size=3][b]Tracks List[/b][/size][/color]
+[font=Courier New][color=Red][b]-----------[/b][/color][/font]
+
+{tracks_bbcode}
+{truncation_notice}
+[center][i][b][size=4][color=#00BFFF][font=Georgia]Enjoy the music and please keep seeding![/font][/color][/size][/b][/i][/center]
 """
